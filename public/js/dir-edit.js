@@ -60,7 +60,7 @@
         (trade ? '<label class="check"><input type="checkbox" id="free_estimates"' + (d && d.free_estimates ? " checked" : "") + "> Free estimates</label>" +
           '<label class="field">How many people work there?<select id="crew"><option value="">Not given</option><option value="1">Just me</option><option value="2-5">2 to 5</option><option value="6-20">6 to 20</option><option value="21+">21 or more</option></select></label>' : "") +
         "</div></div>" : "") +
-      '<div class="card" id="plcard" hidden><h3>Points a month you\'ll accept</h3><p class="small muted" style="margin-top:4px">Private. Points aren\'t on yet. Your pledge counts toward your county\'s starting numbers on the <a href="/app/work.html">Work page</a>, and only the county total is shown. Change it any time.</p>' +
+      '<div class="card" id="plcard" hidden><h3>Points a month you\'ll accept</h3><p class="small muted" style="margin-top:4px">Private. Points aren\'t on yet. Your pledge counts toward your county\'s starting numbers on the <a href="/app/work.html">Work page</a>, and only the county total is shown. At least 500 a month, or 0 for none. Change it any time.</p>' +
         '<label class="field" style="margin-top:10px">Points a month<input id="plpoints" type="number" min="0" max="1000000" step="50" inputmode="numeric" placeholder="0"></label>' +
         '<button class="btn ghost small" type="button" id="plsave">Save pledge</button><p class="small" id="plmsg" role="status" style="margin-top:8px"></p></div>' +
       '<div class="savebar"><button class="btn" type="submit" id="save" style="width:100%">Save</button><p class="small" id="msg" role="status" style="margin-top:8px"></p></div>' +
@@ -135,7 +135,7 @@
       $("plpoints").value = r.data ? r.data.points : "";
       $("plsave").addEventListener("click", function () {
         var n = Math.round(+$("plpoints").value || 0), msg = $("plmsg");
-        if (n < 0 || n > 1000000) { msg.textContent = "Pick a number from 0 to 1,000,000."; return; }
+        if (n !== 0 && (n < 500 || n > 1000000)) { msg.textContent = "Pick a number from 500 to 1,000,000, or 0 for no pledge."; return; }
         $("plsave").disabled = true; msg.textContent = "Saving...";
         db.from("accept_pledges").upsert({ member_id: user.id, county_fips: D.COUNTY, listing_id: id, points: n, updated_at: new Date().toISOString() },
           { onConflict: "member_id,county_fips,listing_id" }).then(function (x) {
