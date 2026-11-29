@@ -310,10 +310,12 @@
   $("b-add").addEventListener("click", function () { editing("biz", true); });
   $("biz").addEventListener("submit", function (e) {
     e.preventDefault();
+    var lim = Math.round(+$("b-limit").value || 0);
+    if (lim !== 0 && (lim < 500 || lim > 1000000)) { toast("Points a month: pick 500 to 1,000,000, or 0 for no pledge."); return; }
     var row = {
       name: $("b-name").value.trim(), kind: $("b-kind").value, town: $("b-town").value.trim(),
       services: $("b-services").value.trim(), license: $("b-license").value.trim(),
-      offer: $("b-offer").value.trim() || null, monthly_limit: Math.max(0, Math.round(+$("b-limit").value || 0)),
+      offer: $("b-offer").value.trim() || null, monthly_limit: lim,
       license_attested: $("b-attest").checked
     };
     var q = biz ? db.from("businesses").update(row).eq("id", biz.id) : db.from("businesses").insert(Object.assign({ owner_id: user.id }, row));
@@ -369,7 +371,7 @@
   $("pledge").addEventListener("submit", function (e) {
     e.preventDefault();
     var n = Math.round(+$("pl-points").value || 0);
-    if (n < 0 || n > 5000) { toast("Pick a number from 0 to 5,000."); return; }
+    if (n !== 0 && (n < 100 || n > 5000)) { toast("Pick a number from 100 to 5,000, or 0 for no pledge."); return; }
     db.from("accept_pledges").upsert({ member_id: user.id, county_fips: "", listing_id: "", points: n, updated_at: new Date().toISOString() },
       { onConflict: "member_id,county_fips,listing_id" }).then(function (r) {
       toast(r.error ? "Couldn't save. Try again." : n ? "Saved. Thanks for pledging." : "Saved");
@@ -389,13 +391,13 @@
       return '<div class="card" style="margin-bottom:12px"><div class="spread"><b>' + esc(c.listing_name) + '</b><span class="chip ok">Yours</span></div>' +
         '<div class="row" style="margin:10px 0 14px"><a class="btn small" href="/directory/edit.html?' + qs + '">Edit your listing</a><a class="btn ghost small" href="/directory/biz.html?' + qs + '">See it in the directory</a></div>' +
         '<label class="field">Points a month this business would accept <span class="muted">(private)</span><input type="number" min="0" max="1000000" step="50" inputmode="numeric" placeholder="0" id="cl-pts-' + i + '" value="' + (pts[k] != null ? pts[k] : "") + '"></label>' +
-        '<p class="small muted" style="margin:-4px 0 12px">Points aren\'t on yet. It counts toward your county\'s starting numbers on the <a href="/app/work.html">Work page</a>.</p>' +
+        '<p class="small muted" style="margin:-4px 0 12px">Points aren\'t on yet. At least 500, or 0 for none. It counts toward your county\'s starting numbers on the <a href="/app/work.html">Work page</a>.</p>' +
         '<button class="btn small" type="button" data-cl="' + i + '">Save</button></div>';
     }).join("");
     document.querySelectorAll("[data-cl]").forEach(function (b) {
       b.addEventListener("click", function () {
         var i = +b.getAttribute("data-cl"), c = rows[i], n = Math.round(+$("cl-pts-" + i).value || 0);
-        if (n < 0 || n > 1000000) { toast("Pick a number from 0 to 1,000,000."); return; }
+        if (n !== 0 && (n < 500 || n > 1000000)) { toast("Pick a number from 500 to 1,000,000, or 0 for no pledge."); return; }
         b.disabled = true;
         db.from("accept_pledges").upsert({ member_id: user.id, county_fips: c.county_fips, listing_id: c.listing_id, points: n, updated_at: new Date().toISOString() },
           { onConflict: "member_id,county_fips,listing_id" }).then(function (r) {
