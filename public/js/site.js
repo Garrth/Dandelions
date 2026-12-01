@@ -87,27 +87,78 @@
     ? db.rpc("county_counts").then(function (res) { (res.data || []).forEach(function (r) { pledges[r.county_fips] = Number(r.pledges); }); })
     : Promise.resolve();
 
+  // The front page map shows only the 9 Bay Area counties, each in its own bright color.
+  // Sign-up counts go on each county once it has SHOW_COUNT_AT or more.
+  var BAY = {
+    "06097": ["Sonoma", "#ffd21a"], "06055": ["Napa", "#ff8a3d"], "06095": ["Solano", "#8fd17f"],
+    "06041": ["Marin", "#36b37e"], "06013": ["Contra Costa", "#ffb21a"], "06075": ["SF", "#ff5d8f"],
+    "06001": ["Alameda", "#5cc8ff"], "06081": ["San Mateo", "#b98cff"], "06085": ["Santa Clara", "#ff7a59"]
+  };
+  var LABEL_NUDGE = { "06075": [-0.085, 0.01], "06081": [-0.02, 0], "06041": [-0.01, 0.02], "06013": [0.02, 0] };
+  var SHOW_COUNT_AT = 10;
+
+  function ringArea(r) { var a = 0; for (var i = 0, j = r.length - 1; i < r.length; j = i++) a += (r[j][0] + r[i][0]) * (r[j][1] - r[i][1]); return a / 2; }
+  function labelPoint(geom) {
+    var polys = geom.type === "Polygon" ? [geom.coordinates] : geom.coordinates, best = null, bestA = 0;
+    polys.forEach(function (p) { var a = Math.abs(ringArea(p[0])); if (a > bestA) { bestA = a; best = p[0]; } });
+    var x = 0, y = 0; best.forEach(function (pt) { x += pt[0]; y += pt[1]; });
+    return [x / best.length, y / best.length];
+  }
+
   Promise.all([getJSON("/data/us-counties.json"), getJSON("/data/counties.json"), countsReady]).then(function (res) {
     var us = res[0];
     counties = res[1];
     var svg = $("map"), ns = "http://www.w3.org/2000/svg";
     svg.innerHTML = "";
-    var g = document.createElementNS(ns, "g");
+    var g = document.createElementNS(ns, "g"), labels = document.createElementNS(ns, "g");
+    var minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
     topojson.feature(us, us.objects.counties).features.forEach(function (f) {
-      var id = f.id;
+      var id = f.id, bay = BAY[id];
+      if (!bay) return;
       var p = document.createElementNS(ns, "path");
       p.setAttribute("d", geomPath(f.geometry));
-      p.setAttribute("class", "c");
-      p.style.fill = "var(--s" + stageOf(id) + ")";
+      p.setAttribute("class", "c bay");
+      p.style.fill = bay[1];
+      p.setAttribute("tabindex", "0");
+      p.setAttribute("role", "button");
+      p.setAttribute("aria-label", bay[0] + " County");
       p.addEventListener("click", function () { showCounty(id); });
+      p.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showCounty(id); } });
       paths[id] = p;
       g.appendChild(p);
+      (f.geometry.type === "Polygon" ? [f.geometry.coordinates] : f.geometry.coordinates).forEach(function (poly) {
+        poly[0].forEach(function (pt) { if (pt[0] < minX) minX = pt[0]; if (pt[0] > maxX) maxX = pt[0]; if (pt[1] < minY) minY = pt[1]; if (pt[1] > maxY) maxY = pt[1]; });
+      });
+      var lp = labelPoint(f.geometry);
+      var t = document.createElementNS(ns, "text");
+      t.setAttribute("data-id", id);
+      t.setAttribute("x", lp[0].toFixed(2));
+      t.setAttribute("y", lp[1].toFixed(2));
+      t.setAttribute("class", "bay-name");
+      t.textContent = bay[0];
+      var n = pledges[id] || 0;
+      if (n >= SHOW_COUNT_AT) {
+        var ts = document.createElementNS(ns, "tspan");
+        ts.setAttribute("x", t.getAttribute("x")); ts.setAttribute("dy", "1.15em"); ts.setAttribute("class", "bay-count");
+        ts.textContent = fmt(n);
+        t.appendChild(ts);
+      }
+      labels.appendChild(t);
     });
     svg.appendChild(g);
-    var b = document.createElementNS(ns, "path");
-    b.setAttribute("class", "st");
-    b.setAttribute("d", geomPath(topojson.mesh(us, us.objects.states, function (a, c) { return a !== c; })));
-    svg.appendChild(b);
+    svg.appendChild(labels);
+    var W = maxX - minX, pad = W * 0.03;
+    svg.style.setProperty("--fs", (W * 0.045).toFixed(2) + "px");
+    svg.style.setProperty("--fc", (W * 0.06).toFixed(2) + "px");
+    svg.style.setProperty("--sw", (W * 0.004).toFixed(3) + "px");
+    Array.prototype.forEach.call(labels.childNodes, function (t) {
+      var nd = LABEL_NUDGE[t.getAttribute("data-id")];
+      if (!nd) return;
+      var x = (+t.getAttribute("x") + nd[0] * W).toFixed(2);
+      t.setAttribute("x", x); t.setAttribute("y", (+t.getAttribute("y") + nd[1] * W).toFixed(2));
+      if (t.firstElementChild) t.firstElementChild.setAttribute("x", x);
+    });
+    svg.setAttribute("viewBox", (minX - pad).toFixed(1) + " " + (minY - pad).toFixed(1) + " " + (maxX - minX + 2 * pad).toFixed(1) + " " + (maxY - minY + 2 * pad).toFixed(1));
     var savedZip = store("dandelions_zip");
     if (savedZip) { $("area-zip").value = savedZip; findZip(savedZip); }
   }).catch(function () {

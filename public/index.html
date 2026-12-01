@@ -37,20 +37,21 @@
 
   <p class="tagline">There's <span class="hl">plenty</span> to do.</p>
 
-  <section class="land-map" id="area" aria-label="Dandelions across the US">
-    <div class="map-wrap"><svg id="map" viewBox="-10 0 985 620" role="img" aria-label="Map of US counties colored by how many people have signed up"><text x="480" y="310" text-anchor="middle" fill="currentColor" font-size="20">Loading map...</text></svg></div>
-    <div class="legend">
-      <span><i style="background:var(--s0)"></i>No one yet</span>
-      <span><i style="background:var(--s1)"></i>Seed</span>
-      <span><i style="background:var(--s2)"></i>Sprout 1%</span>
-      <span><i style="background:var(--s3)"></i>Bloom 5%</span>
-      <span><i style="background:var(--s4)"></i>Puffball 10%</span>
-    </div>
+  <section class="intro">
+    <p class="what">Dandelions is a free local network of neighbors and small businesses.</p>
+    <p><b>Now:</b> it helps local small businesses get more customers, with a free directory and deals of the day.</p>
+    <p><b>Later:</b> it's a backup plan for when AI and automation shake up jobs.</p>
+  </section>
+
+  <section class="land-map" id="area" aria-label="Dandelions in the Bay Area">
+    <h2 class="map-title">Starting in the Bay Area</h2>
+    <div class="map-wrap"><svg id="map" viewBox="0 0 100 100" role="img" aria-label="Map of the 9 Bay Area counties. Tap a county to see how many people have signed up there."><text x="50" y="50" text-anchor="middle" fill="currentColor" font-size="5">Loading map...</text></svg></div>
     <form class="area-form" id="area-form">
       <input id="area-zip" inputmode="numeric" maxlength="5" pattern="[0-9]{5}" placeholder="Your ZIP" aria-label="ZIP code" autocomplete="postal-code">
       <button type="submit">Find my county</button>
     </form>
     <p class="area-line" id="area-line" role="status" aria-live="polite"><span id="area-where">Tap a county or enter your ZIP.</span> <span id="area-stat"></span></p>
+    <p class="small-note">Outside the Bay Area? Sign up anyway. It counts for your county, and you can see the whole US map on <a href="/app/">Home</a>.</p>
     <p class="count" id="hero-count-wrap" hidden><b id="hero-count"></b> Dandelions so far</p>
   </section>
 
@@ -65,8 +66,6 @@
     <div class="pledge">
       <h2>Sign up. It's free.</h2>
       <div class="why">
-        <p><b>Now:</b> Dandelions helps local small businesses get more customers, with a free directory and deals of the day.</p>
-        <p><b>Later:</b> it's a backup plan for when AI and automation shake up jobs.</p>
         <p>It only works if people take part. The first step is signing up to show your support. That's it.</p>
       </div>
       <form id="pledge-form" novalidate>
