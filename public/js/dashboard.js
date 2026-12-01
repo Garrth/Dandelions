@@ -73,6 +73,10 @@
     $("nav-guest").hidden = false;
     $("tile-profile").hidden = true;
     $("tile-signup").hidden = false;
+    link = location.origin + "/";
+    $("share").hidden = false;
+    $("share").firstChild.textContent = "Share Dandelions";
+    $("share-hint").textContent = "Tell a friend or neighbor";
     Promise.all([
       getJSON("/data/counties.json").catch(function () { return {}; }),
       db.rpc("county_counts"),
@@ -117,6 +121,7 @@
       $("total").innerHTML = total != null ? "<b>" + fmt(total) + "</b> pledged nationwide" : "";
       if (!out[2].data || out[2].data.status !== "passed") $("profile-hint").textContent = "Next: check your ID";
       link = location.origin + "/?ref=" + (m.referral_code || "");
+      try { if (m.referral_code) localStorage.setItem("dandelions_myref", JSON.stringify(m.referral_code)); } catch (e) {}
       $("nav-member").hidden = false; $("share").hidden = false; $("signout").hidden = false;
       $("loading").hidden = true; $("app").hidden = false;
       getJSON("/data/us-counties.json").then(drawMap).catch(function () {

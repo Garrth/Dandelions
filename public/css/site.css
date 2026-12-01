@@ -292,3 +292,8 @@ main h2[id] { scroll-margin-top: 56px; }
   .pnav-list a { padding: 6px 12px; font-size: 14px; }
   main h2[id] { scroll-margin-top: 8px; }
 }
+
+/* Why sign up, inside the yellow sign-up box */
+.pledge .why { margin-top: 14px; max-width: 32em; display: grid; gap: 8px; }
+.pledge .why p { font-size: 18px; font-weight: 500; }
+.share-line { margin-top: 14px; font-size: 17px; }
