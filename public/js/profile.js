@@ -345,6 +345,14 @@
     });
   });
 
+  $("newsbox").addEventListener("change", function () {
+    var on = this.checked, box = this;
+    db.auth.updateUser({ data: { news: on, news_changed_at: new Date().toISOString() } }).then(function (r) {
+      if (r.error) { box.checked = !on; toast("Couldn't save. Try again."); return; }
+      toast(on ? "You'll get the news emails." : "No news emails. Done.");
+    });
+  });
+
   $("pwform").addEventListener("submit", function (e) {
     e.preventDefault();
     var pw = $("newpw").value;
@@ -413,6 +421,7 @@
     var session = res.data && res.data.session;
     if (!session) { location.replace("/app/login.html"); return; }
     user = session.user;
+    $("newsbox").checked = !!(user.user_metadata && user.user_metadata.news === true);
     Promise.all([
       db.from("members").select("zip,county_fips,referral_code").eq("id", user.id).maybeSingle(),
       db.from("profiles").select("display_name,town,open_to_work,can_do,certs,visible,has_work,reach_out,photo_path,skills").eq("id", user.id).maybeSingle(),

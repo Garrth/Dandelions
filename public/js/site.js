@@ -169,6 +169,7 @@
             age_confirmed: true,
             referred_by: store("dandelions_ref"),
             source: store("dandelions_src"),
+            news: $("p-news") ? $("p-news").checked : false,
             picks: picks
           }
         }
