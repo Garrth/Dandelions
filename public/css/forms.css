@@ -5,3 +5,9 @@ body { margin: 0; }
 a.tag.back { text-decoration: none; display: inline-block; margin-bottom: 6px; }
 a.tag.back:hover { text-decoration: underline; }
 .viewonly { background: var(--sun-soft); border: 2px solid var(--ink); padding: 8px 12px; font-weight: 700; margin: 10px 0 0; }
+/* Count me in box (role-signup.js). */
+.countin { border: 2px solid var(--ink); border-top: 0; background: var(--paper); padding: 10px 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+.countin[hidden] { display: none; }
+.countin .ci-text { display: grid; gap: 2px; min-width: 0; flex: 1 1 260px; }
+.countin .ci-s { color: var(--muted); font-size: 13px; }
+.countin a.btn { text-decoration: none; display: inline-block; }

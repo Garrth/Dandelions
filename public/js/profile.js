@@ -200,6 +200,26 @@
     return db.rpc("my_permissions").then(function (r) {
       if (r.error) { $("perms").innerHTML = '<p class="small muted">Couldn\'t load your permissions. Refresh to try again.</p>'; return; }
       showPerms(r.data);
+      return loadRoles();
+    });
+  }
+  // Roles they tapped "Count me in" on, from the Work forms. Interest only, no pay yet.
+  var ROLE_LINKS = {
+    spread: ["Spread the word", "spread.html"], organizer: ["Community organizer", "organizer.html"],
+    checker: ["Checker", "pool.html?kind=Checker"], jury: ["Jury", "pool.html?kind=Jury"], signer: ["Signer", "pool.html?kind=Signer"],
+    moderator: ["Moderator", "pool.html?kind=Moderator"], support: ["Support", "pool.html?kind=Support"],
+    host: ["Host", "standing.html?kind=Host"], keeper: ["Keeper", "standing.html?kind=Keeper"],
+    auditor: ["Auditor", "standing.html?kind=Auditor"], filings: ["Filings", "standing.html?kind=Filings"],
+    bounty: ["Bounty hunter", "bounty.html"], coder: ["Coder", "coder.html"], course: ["Course maker", "course.html"]
+  };
+  function loadRoles() {
+    return db.from("work_lineup").select("position").eq("member_id", user.id).then(function (r) {
+      var rows = (r.data || []).filter(function (x) { return ROLE_LINKS[x.position]; });
+      var d = document.createElement("div"); d.className = "perm";
+      d.innerHTML = '<div class="disc" aria-hidden="true">🙋</div><b>Roles you signed up for</b><span>' + (rows.length
+        ? rows.map(function (x) { var l = ROLE_LINKS[x.position]; return '<a href="/app/forms/' + l[1] + '">' + esc(l[0]) + "</a>"; }).join(", ") + ". No pay yet. You're on the list for when they open."
+        : 'None yet. Find a role on the <a href="/app/work.html">Work page</a> and tap Count me in on its form.') + "</span>";
+      $("perms").appendChild(d);
     });
   }
 
