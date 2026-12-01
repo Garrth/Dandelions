@@ -297,3 +297,16 @@ main h2[id] { scroll-margin-top: 56px; }
 .pledge .why { margin-top: 14px; max-width: 32em; display: grid; gap: 8px; }
 .pledge .why p { font-size: 18px; font-weight: 500; }
 .share-line { margin-top: 14px; font-size: 17px; }
+
+/* Front page: what it is, then the Bay Area map */
+.landing .intro { margin-top: 14px; max-width: 34em; display: grid; gap: 8px; }
+.landing .intro p { font-size: 19px; }
+.landing .intro .what { font-family: var(--display); font-weight: 800; font-size: clamp(22px, 5vw, 30px); line-height: 1.15; }
+.land-map .map-title { font-size: 24px; font-weight: 800; margin: 28px 0 10px; }
+#map path.c.bay { stroke: #3d4a36; stroke-width: var(--sw, .5px); stroke-linejoin: round; }
+#map path.c.bay:hover, #map path.c.bay:focus { outline: none; filter: brightness(1.08); }
+#map path.c.bay.sel { stroke-width: calc(var(--sw, .5px) * 3); }
+#map .bay-name { font-family: var(--body); font-weight: 800; font-size: var(--fs, 4px); fill: #15210f; text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(255,255,255,.6); stroke-width: var(--sw, .5px); }
+#map .bay-count { font-family: var(--display); font-size: var(--fc, 5px); }
+.land-map .map-wrap { max-width: 520px; }
+.small-note { margin-top: 6px; font-size: 15px; color: var(--muted); }
