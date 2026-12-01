@@ -8,7 +8,15 @@
   <title>Dandelions</title>
   <meta name="description" content="AI is taking more of the work, and there's no real plan for what comes next. Dandelions puts local people and businesses to work on what's waiting, one county at a time. Sign up free.">
   <meta property="og:title" content="Dandelions: there's plenty to do">
-  <meta property="og:description" content="The work we need most is waiting. Dandelions is a new way to get it done, one county at a time.">
+  <meta property="og:description" content="A free local network of neighbors and small businesses. It helps local businesses now, and it's a backup plan for when AI and automation shake up jobs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.dandelions.lol/">
+  <meta property="og:site_name" content="Dandelions">
+  <meta property="og:image" content="https://www.dandelions.lol/images/share-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dandelions. There's plenty to do. A free local network of neighbors and small businesses.">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#ffd21a">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.json">
@@ -56,6 +64,11 @@
   <section id="signup">
     <div class="pledge">
       <h2>Sign up. It's free.</h2>
+      <div class="why">
+        <p><b>Now:</b> Dandelions helps local small businesses get more customers, with a free directory and deals of the day.</p>
+        <p><b>Later:</b> it's a backup plan for when AI and automation shake up jobs.</p>
+        <p>It only works if people take part. The first step is signing up to show your support. That's it.</p>
+      </div>
       <form id="pledge-form" novalidate>
         <label class="field" for="p-email">Email<input id="p-email" type="email" autocomplete="email" placeholder="you@example.com"></label>
         <label class="field" for="p-zip">ZIP code<input id="p-zip" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="95814"></label>
@@ -82,6 +95,7 @@
     <h2>Want to look around first?</h2>
     <p>The Home page has everything else: how it works, the charter, the local business directory, Talk and more. No account needed.</p>
     <a class="look-btn" href="/app/">Go to Home</a>
+    <p class="share-line">Know someone who'd care? <button type="button" class="link-btn" data-share="/" data-share-text="There's plenty to do. Take a look at Dandelions.">Share Dandelions</button></p>
   </section>
 
   <footer>
@@ -95,6 +109,7 @@
 <script src="/js/config.js"></script>
 <script src="/js/botcheck.js"></script>
 <script src="/js/site.js"></script>
+<script src="/js/share.js"></script>
 <script src="/js/rai-chat.js"></script>
 </body>
 </html>
