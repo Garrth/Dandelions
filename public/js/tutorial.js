@@ -1,5 +1,5 @@
 // "How it works" button in a page's top bar. It plays that page's tutorial in a pop-up.
-// Where the bar is already full of buttons (Home), it hides below 380px wide; Home also links to all tutorials.
+// On Home it sits under the page heading, since the top bar there is full. Elsewhere, a crowded bar hides it below 380px wide.
 // Use: <script src="/js/tutorial.js" data-tut="talk"></script>  (video at /videos/talk-tutorial.mp4)
 (function () {
   var me = document.currentScript, key = me && me.getAttribute("data-tut");
@@ -35,6 +35,9 @@
     var p = dlg.querySelector("video").play(); if (p && p.catch) p.catch(function () {});
   };
   function place() {
+    // Home's top bar is full and swaps between a member and a guest menu, so its button sits under the heading instead.
+    var head = key === "home" && document.querySelector(".page-head");
+    if (head) { btn.style.marginTop = "10px"; btn.querySelector(".tut-w").style.display = "inline"; head.appendChild(btn); return; }
     var top = document.querySelector("header.top"); if (!top) return;
     var nav = top.querySelector(".navlinks, .top-nav, nav");
     if (nav) { if (nav.querySelector("a.btn")) btn.className += " tut-tight"; nav.insertBefore(btn, nav.firstChild); return; }
