@@ -90,9 +90,9 @@
   // The front page map shows only the 9 Bay Area counties, each in its own bright color.
   // Sign-up counts go on each county once it has SHOW_COUNT_AT or more.
   var BAY = {
-    "06097": ["Sonoma", "#ffd21a"], "06055": ["Napa", "#ff8a3d"], "06095": ["Solano", "#8fd17f"],
-    "06041": ["Marin", "#36b37e"], "06013": ["Contra Costa", "#ffb21a"], "06075": ["SF", "#ff5d8f"],
-    "06001": ["Alameda", "#5cc8ff"], "06081": ["San Mateo", "#b98cff"], "06085": ["Santa Clara", "#ff7a59"]
+    "06097": ["Sonoma", "#f4d77a"], "06055": ["Napa", "#d9a7a0"], "06095": ["Solano", "#bcd7a9"],
+    "06041": ["Marin", "#93c4aa"], "06013": ["Contra Costa", "#ead09a"], "06075": ["SF", "#e3a9b9"],
+    "06001": ["Alameda", "#a9cce2"], "06081": ["San Mateo", "#c6b8de"], "06085": ["Santa Clara", "#efc7a6"]
   };
   var LABEL_NUDGE = { "06075": [-0.085, 0.01], "06081": [-0.02, 0], "06041": [-0.01, 0.02], "06013": [0.02, 0] };
   var SHOW_COUNT_AT = 10;
