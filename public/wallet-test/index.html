@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://utduohtyjbbcnzxfmutp.supabase.co https://horizon-testnet.stellar.org https://soroban-testnet.stellar.org https://friendbot.stellar.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wallet test | Dandelions</title>
+  <meta name="theme-color" content="#ffd21a">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/wallet.css">
+</head>
+<body>
+<div class="banner"><b>Test network.</b> These Dandies are test points with no value.</div>
+<div class="wrap">
+  <header class="top"><a class="brand" href="/"><img src="/favicon.svg" alt="" width="26" height="26"> Dandelions</a><nav class="navlinks"><a href="/app/work.html">Work</a><a class="wl-navbtn" href="#home" aria-current="page">Wallet</a></nav></header>
+  <main id="main">
+    <p class="muted" id="loading">Loading your wallet...</p>
+    <p class="wl-error" id="err" role="alert" hidden></p>
+
+    <!-- Signed out, or not ready yet -->
+    <section id="v-out" hidden>
+      <h1 class="wl-h1">Your wallet</h1>
+      <div class="wl-balance"><div class="small">Your balance</div><div class="wl-big"><span class="wl-num muted-num">0</span> <span class="wl-unit">Dandies</span></div></div>
+      <div class="wl-two wl-off"><button class="wl-act" type="button" disabled>Send</button><button class="wl-act ghost" type="button" disabled>Receive</button></div>
+      <div class="card wl-steps">
+        <h2>To send and receive Dandies</h2>
+        <ol>
+          <li>Sign in or join (free).</li>
+          <li>Finish your ID check.</li>
+          <li>Connect a wallet. Your secret key stays with you, never with us.</li>
+        </ol>
+        <a class="btn wl-full" id="signin" href="/app/login.html">Sign in</a>
+      </div>
+    </section>
+
+    <!-- Setup steps for a signed-in member -->
+    <section id="v-setup" hidden>
+      <h1 class="wl-h1">Set up your wallet</h1>
+      <p class="muted">A few one-time steps. This is the test network, so nothing here costs real money.</p>
+      <ol class="wl-setup">
+        <li id="s-id"><div><b>Finish your ID check</b><p class="small muted">Only ID-checked members can send and receive Dandies.</p></div><a class="btn small" href="/app/profile.html#s-id">Check my ID</a></li>
+        <li id="s-user"><div><b>Pick a username</b><p class="small muted">People pay you by your username. It shows on payments. Your email never does.</p>
+          <form id="f-user" class="wl-inline"><label class="wl-sr" for="username">Username</label><input id="username" maxlength="21" autocomplete="off" placeholder="like garth or wells_and_co" required><button class="btn small" type="submit">Save</button></form></div></li>
+        <li id="s-freighter"><div><b>Install Freighter</b><p class="small muted">A free Stellar wallet for Chrome, Firefox and Brave. In its settings, switch the network to Test Net.</p></div><a class="btn small" href="https://www.freighter.app/" target="_blank" rel="noopener">Get Freighter</a></li>
+        <li id="s-link"><div><b>Connect your wallet</b><p class="small muted">Freighter asks you to sign a short message. That proves the wallet is yours. No secret key ever leaves Freighter.</p></div><button class="btn small" type="button" id="b-link">Connect</button></li>
+        <li id="s-fund"><div><b>Get free test XLM</b><p class="small muted">Every Stellar account needs a little XLM to exist. On the test network it's free.</p></div><button class="btn small" type="button" id="b-fund">Get test XLM</button></li>
+        <li id="s-trust"><div><b>Add Dandies to your wallet</b><p class="small muted">Your wallet has to say yes to Dandies once before it can hold them.</p></div><button class="btn small" type="button" id="b-trust">Add Dandies</button></li>
+      </ol>
+    </section>
+
+    <!-- Wallet home -->
+    <section id="v-home" hidden>
+      <div class="spread wl-who"><div><div class="small muted">Signed in as</div><div><b id="h-name"></b></div></div><span class="chip ok">ID checked</span></div>
+      <div class="wl-balance"><div class="small">Your balance</div><div class="wl-big"><span class="wl-num" id="h-bal">0</span> <span class="wl-unit">Dandies</span></div><div class="small wl-locked" id="h-locked" hidden></div></div>
+      <div class="wl-two"><a class="wl-act" href="#send">Send</a><a class="wl-act ghost" href="#receive">Receive</a></div>
+      <div class="wl-links">
+        <a class="wl-link" href="#tx"><b>See all transactions</b><span class="small muted">Every payment in and out, with names</span></a>
+        <a class="wl-link" href="#projects"><b>My projects</b><span class="small muted">Projects you own, fund, or check</span></a>
+        <div class="wl-link wl-soon"><b>Trade</b><span class="small muted">Swap Dandies for XLM</span><span class="chip">Coming soon</span></div>
+      </div>
+      <h2 class="section-title">Recent</h2>
+      <ul class="wl-tx" id="h-recent"></ul>
+      <p class="small muted" id="h-none" hidden>No payments yet.</p>
+    </section>
+
+    <!-- Send -->
+    <section id="v-send" hidden>
+      <div class="wl-head"><a class="wl-back" href="#home" aria-label="Back to wallet">&#8249;</a><h1>Send</h1></div>
+      <form id="f-send" novalidate>
+        <label class="field" for="to">To</label>
+        <input class="wl-in" id="to" autocomplete="off" placeholder="Username, email, or wallet address" required>
+        <div class="wl-found" id="found" hidden></div>
+        <label class="field" for="amount">Amount</label>
+        <div class="wl-amt"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0" required><span>Dandies</span></div>
+        <p class="small muted" id="have"></p>
+        <label class="field" for="memo">Note <span class="muted">(optional, shows on both sides, 28 letters max)</span></label>
+        <input class="wl-in" id="memo" maxlength="28" autocomplete="off">
+        <button class="btn wl-full" type="submit" id="b-send">Send</button>
+        <p class="small muted wl-center">Freighter pops up and asks you to approve. Payments can't be undone, so check the name.</p>
+      </form>
+    </section>
+
+    <!-- Receive -->
+    <section id="v-receive" hidden>
+      <div class="wl-head"><a class="wl-back" href="#home" aria-label="Back to wallet">&#8249;</a><h1>Receive</h1></div>
+      <p class="muted">Members can pay you by your username or email. Or they can scan this code with their phone camera.</p>
+      <div class="wl-qr" id="qr" role="img" aria-label="QR code that opens a payment to you"></div>
+      <div class="wl-center"><div class="wl-uname" id="r-name"></div><div class="small muted" id="r-company"></div></div>
+      <div class="field">Wallet address</div>
+      <div class="wl-copy"><code id="r-addr"></code><button class="btn small" type="button" id="b-copy-addr">Copy</button></div>
+      <p class="small muted">Only needed for people paying from a different Stellar wallet app.</p>
+      <button class="btn wl-full" type="button" id="b-copy-link">Copy my pay link</button>
+    </section>
+
+    <!-- Transactions -->
+    <section id="v-tx" hidden>
+      <div class="wl-head"><a class="wl-back" href="#home" aria-label="Back to wallet">&#8249;</a><h1>Transactions</h1></div>
+      <div class="filters" id="tx-filters" role="group" aria-label="Show">
+        <button type="button" class="chip on" data-f="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-f="in" aria-pressed="false">Received</button>
+        <button type="button" class="chip" data-f="out" aria-pressed="false">Sent</button>
+        <button type="button" class="chip" data-f="project" aria-pressed="false">Projects</button>
+      </div>
+      <label class="wl-sr" for="tx-q">Search names or notes</label>
+      <input class="wl-in" id="tx-q" placeholder="Search names or notes" autocomplete="off">
+      <ul class="wl-tx" id="tx-list"></ul>
+      <p class="small muted wl-center" id="tx-status"></p>
+      <button class="btn ghost small wl-full" type="button" id="tx-more" hidden>Load more</button>
+      <p class="small muted">Names and companies show here only. Emails are never shown. Every payment is also on the public Stellar record, by wallet address.</p>
+    </section>
+
+    <!-- My projects -->
+    <section id="v-projects" hidden>
+      <div class="wl-head"><a class="wl-back" href="#home" aria-label="Back to wallet">&#8249;</a><h1>My projects</h1></div>
+      <div class="filters" id="p-filters" role="group" aria-label="Show">
+        <button type="button" class="chip on" data-f="all" aria-pressed="true">All</button>
+        <button type="button" class="chip" data-f="owner" aria-pressed="false">I own</button>
+        <button type="button" class="chip" data-f="checker" aria-pressed="false">I check</button>
+        <button type="button" class="chip" data-f="funder" aria-pressed="false">I funded</button>
+      </div>
+      <p class="small muted" id="p-status">Loading projects...</p>
+      <div id="p-list" class="wl-plist"></div>
+      <div class="card wl-empty" id="p-empty" hidden>
+        <h2>No projects yet</h2>
+        <p class="muted">Projects you take on, fund, or check will show up here. There's plenty to do.</p>
+      </div>
+      <a class="btn wl-full" href="/app/work.html">Find a project</a>
+      <a class="btn ghost wl-full" href="#fund">Fund a test project</a>
+    </section>
+
+    <!-- Fund a test project -->
+    <section id="v-fund" hidden>
+      <div class="wl-head"><a class="wl-back" href="#projects" aria-label="Back to my projects">&#8249;</a><h1>Fund a test project</h1></div>
+      <p class="muted">Your Dandies go into the milestone contract. Each milestone pays the owner once enough checkers approve it. You can cancel any time and get the unpaid part back.</p>
+      <form id="f-fund" novalidate>
+        <label class="field" for="fd-owner">Who does the work (owner)</label>
+        <input class="wl-in" id="fd-owner" autocomplete="off" placeholder="Username, email, or wallet address" required>
+        <label class="field" for="fd-ms">Milestone amounts, in order</label>
+        <input class="wl-in" id="fd-ms" autocomplete="off" placeholder="like 10000, 20000" required>
+        <label class="field" for="fd-checkers">Checkers, one per line</label>
+        <textarea class="wl-in" id="fd-checkers" rows="3" placeholder="Usernames, emails, or wallet addresses" required></textarea>
+        <label class="field" for="fd-needed">Approvals needed to pay each milestone</label>
+        <input class="wl-in" id="fd-needed" inputmode="numeric" value="2" required>
+        <button class="btn wl-full" type="submit" id="b-fund-project">Fund project</button>
+      </form>
+    </section>
+  </main>
+</div>
+<script src="/js/vendor/supabase-js-2.118.0.js"></script>
+<script src="/js/vendor/stellar-sdk-17.5.0.min.js"></script>
+<script src="/js/vendor/freighter-api-6.0.2.min.js"></script>
+<script src="/js/vendor/qrcode-generator-2.0.4.js"></script>
+<script src="/js/config.js"></script>
+<script src="/js/wallet-test.js"></script>
+</body>
+</html>
