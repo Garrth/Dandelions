@@ -1,5 +1,5 @@
 // Wallet test page (Stellar TESTNET only): balance, send, receive, transactions and milestone projects.
-// Signing happens in the member's own wallet app (Freighter). This page never sees a secret key.
+// Signing happens in the member's own wallet app (Varial, formerly Freighter). This page never sees a secret key.
 // Names come from our database (username and company); emails are never shown.
 (function () {
   "use strict";
@@ -78,12 +78,12 @@
   }
   function checkFreighter() {
     return F.getNetworkDetails().then(function (n) {
-      if (n.error) throw new Error(n.error.message || "Freighter didn't answer.");
-      if (n.networkPassphrase !== NET.passphrase) throw new Error("Freighter is on the wrong network. Open Freighter, go to settings, and switch the network to Test Net.");
+      if (n.error) throw new Error(n.error.message || "Varial didn't answer.");
+      if (n.networkPassphrase !== NET.passphrase) throw new Error("Varial is on the wrong network. Open Varial, click the gear, then Network, and pick Test Net.");
       return F.requestAccess();
     }).then(function (r) {
-      if (r.error) throw new Error(r.error.message || "Freighter said no.");
-      if (me.address && r.address !== me.address) throw new Error("Freighter is on a different account (" + short(r.address) + "). Switch Freighter to " + short(me.address) + ".");
+      if (r.error) throw new Error(r.error.message || "Varial said no.");
+      if (me.address && r.address !== me.address) throw new Error("Varial is on a different account (" + short(r.address) + "). Switch Freighter to " + short(me.address) + ".");
       return r.address;
     });
   }
@@ -215,29 +215,47 @@
 
   function busy(btn, on) { btn.disabled = on; btn.classList.toggle("wl-busy", on); }
 
+  function withTimeout(p, ms, msg) {
+    return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error(msg)); }, ms); })]);
+  }
+  // Varial (formerly Freighter) may hand back the signature as base64, hex, or bytes. We send base64.
+  function sigToBase64(sig) {
+    if (!sig) return "";
+    if (typeof sig === "string") {
+      if (/^[0-9a-fA-F]{128}$/.test(sig)) return btoa(sig.match(/../g).map(function (h) { return String.fromCharCode(parseInt(h, 16)); }).join(""));
+      return sig;
+    }
+    return btoa(String.fromCharCode.apply(null, Array.from(sig.data || sig)));
+  }
   $("b-link").addEventListener("click", function () {
     var btn = this; clearErr(); busy(btn, true);
-    var message;
-    checkFreighter().then(function (addr) {
-      return db.auth.getUser().then(function (u) {
-        message = "Dandelions wallet link\nMember: " + u.data.user.id + "\nNetwork: " + NET.name;
-        return F.signMessage(message, { networkPassphrase: NET.passphrase, address: addr }).then(function (r) {
-          if (r.error) throw new Error(r.error.message || "Not signed.");
-          var sig = r.signedMessage;
-          if (sig && typeof sig !== "string") sig = btoa(String.fromCharCode.apply(null, Array.from(sig.data || sig)));
-          return db.functions.invoke("wallet", { body: { action: "link", network: NET.name, address: addr, signature: sig } });
-        });
-      });
+    btn.textContent = "Waiting for Varial...";
+    var message, addr;
+    withTimeout(checkFreighter(), 120000, "Varial didn't answer. Open Varial, unlock it, and try again.").then(function (a) {
+      addr = a;
+      return db.auth.getUser();
+    }).then(function (u) {
+      message = "Dandelions wallet link\nMember: " + u.data.user.id + "\nNetwork: " + NET.name;
+      return withTimeout(F.signMessage(message, { networkPassphrase: NET.passphrase, address: addr }), 120000,
+        "Varial didn't send the signature back to this page. Refresh the page and try again.");
+    }).then(function (r) {
+      if (r.error) throw new Error(r.error.message || "Not signed.");
+      btn.textContent = "Checking...";
+      return withTimeout(db.functions.invoke("wallet", { body: { action: "link", network: NET.name, address: addr, signature: sigToBase64(r.signedMessage) } }), 45000,
+        "Signed, but our wallet function didn't answer. Tell Claude: wallet function timeout.");
     }).then(function (res) {
       if (res.error) {
-        return res.error.context && res.error.context.json ? res.error.context.json().then(function (j) { throw new Error(linkError(j.error)); }) : Promise.reject(new Error("Linking didn't work."));
+        var ctx = res.error.context;
+        return (ctx && ctx.json ? ctx.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) {
+          throw new Error(j.error ? linkError(j.error) : "Our wallet function failed (" + (ctx && ctx.status || "no answer") + "). Tell Claude.");
+        });
       }
       me.address = res.data.address; toast("Wallet connected");
       return loadAccount().then(route);
-    }).catch(function (e) { fail(e.message); }).then(function () { busy(btn, false); });
+    }).catch(function (e) { fail(e.message); }).then(function () { busy(btn, false); btn.textContent = "Connect"; });
   });
   function linkError(code) {
-    return ({ not_verified: "Finish your ID check first.", bad_signature: "The signature didn't match that wallet.", address_taken: "That wallet is already linked to another member." })[code] || "Linking didn't work.";
+    return ({ not_verified: "Finish your ID check first.", bad_signature: "The signature didn't match that wallet. Tell Claude: bad_signature.", address_taken: "That wallet is already linked to another member.", not_signed_in: "Please sign in again." })[code] || "Linking didn't work (" + code + "). Tell Claude.";
   }
 
   $("b-fund").addEventListener("click", function () {
@@ -510,7 +528,7 @@
     b.addEventListener("click", function () {
       clearErr();
       if (confirmText && !armed) { armed = true; b.textContent = confirmText; return; }
-      busy(b, true); b.textContent = "Waiting for Freighter...";
+      busy(b, true); b.textContent = "Waiting for Varial...";
       run().then(function () { return loadAccount(); }).then(showProjects)
         .catch(function (e) { fail(e.message); busy(b, false); b.textContent = text; armed = false; });
     });
