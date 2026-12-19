@@ -26,6 +26,7 @@
           <a href="#me">About you</a>
           <a href="#s-perms">Permissions</a>
           <a href="#s-id">ID check</a>
+          <a href="#s-phone">Phone check</a>
           <a href="#s-points">Points</a>
           <a href="#s-skills">Skills</a>
           <a href="#s-work">Work</a>
@@ -72,6 +73,22 @@
         <button class="btn" type="button" id="idgo" style="margin-top:12px" hidden></button>
         <button class="btn ghost small" type="button" id="idrefresh" style="margin-top:12px" hidden>Check again</button>
         <p class="small muted" style="margin-top:10px">Equitide runs ID checks for Dandelions through Plaid. Dandelions gets back only yes or no and the date, never your ID papers.</p>
+      </div>
+
+      <h2 class="section-title" id="s-phone">Phone check</h2>
+      <div class="card" id="phonecard">
+        <div class="spread"><b id="ph-title">Not checked yet</b><span class="chip" id="ph-chip">Step 3</span></div>
+        <p class="small muted" id="ph-text" style="margin-top:6px">We text you a code to make sure you're a real person. Real phone numbers only, no internet numbers like Google Voice. One account per phone. Members will also be able to pay you by your phone number. We never show it to anyone.</p>
+        <form id="ph-start" style="margin-top:12px">
+          <label class="field">Your mobile number<input id="ph-num" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(707) 555-1234" maxlength="20" required></label>
+          <button class="btn" type="submit">Text me a code</button>
+          <button class="btn ghost small" type="button" id="ph-call" style="margin-left:6px">Call me instead</button>
+        </form>
+        <form id="ph-check" style="margin-top:12px" hidden>
+          <label class="field"><span id="ph-sent">Type the code we sent</span><input id="ph-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" required></label>
+          <button class="btn" type="submit">Check code</button>
+          <button class="btn ghost small" type="button" id="ph-again" style="margin-left:6px">Use a different number</button>
+        </form>
       </div>
 
       <h2 class="section-title" id="s-points">Points you'd accept</h2>
@@ -167,7 +184,7 @@
       <div class="card"><label class="check" for="newsbox" style="display:flex;gap:10px;align-items:flex-start"><input id="newsbox" type="checkbox" style="width:20px;height:20px;flex:none;margin-top:2px"><span class="small">Email me Dandelions news, about once a month. You can stop anytime, here or from the link in any news email.</span></label></div>
 
       <h2 class="section-title" id="s-link">Your link</h2>
-      <div class="card"><p class="small">Share it to help your county grow. It only shows who brought who in, and has no cash value.</p><p class="small" style="margin-top:10px"><b>Copy your link</b> <span class="muted">(tap it)</span></p><button class="btn small" type="button" id="refcopy" style="margin-top:6px;max-width:100%;overflow-wrap:anywhere;text-align:left;font-family:inherit;font-weight:700"><span id="reflink"></span></button> <span class="small" id="refcopied" hidden>Copied!</span><p class="small" id="refcount" style="margin-top:8px" hidden></p></div>
+      <div class="card"><p class="small">Share it to help your county grow. It only shows who brought who in, and has no cash value.</p><p class="small" style="margin-top:10px"><b>Copy your link</b> <span class="muted">(tap it)</span></p><button class="btn small" type="button" id="refcopy" style="margin-top:6px;max-width:100%;overflow-wrap:anywhere;text-align:left;font-family:inherit;font-weight:700"><span id="reflink"></span></button> <span class="small" id="refcopied" hidden>Copied!</span><p class="small" id="refcount" style="margin-top:8px" hidden></p><div id="rewards" style="margin-top:10px" hidden></div></div>
     </div>
   </main>
 </div>
@@ -175,6 +192,7 @@
 <script src="/js/config.js"></script>
 <script src="/js/qol.js"></script>
 <script src="/js/profile.js"></script>
+<script src="/js/phone-check.js"></script>
 <script src="/js/rai-chat.js"></script>
 <script src="/js/tutorial.js" data-tut="profile"></script>
 </body>

@@ -303,8 +303,9 @@
     if (!q) { box.hidden = true; return; }
     box.hidden = false;
     if (!row) { box.classList.add("bad"); box.textContent = "No Dandelions member with a connected wallet matches that."; return; }
-    var av = el("div", "wl-av in", (row.username || "?")[0].toUpperCase()); av.setAttribute("aria-hidden", "true");
-    var t = el("div"); t.appendChild(el("b", null, "@" + row.username));
+    var who = label(row, row.address);
+    var av = el("div", "wl-av in", who.replace("@", "")[0].toUpperCase()); av.setAttribute("aria-hidden", "true");
+    var t = el("div"); t.appendChild(el("b", null, who));
     t.appendChild(el("div", "small muted", (row.company ? row.company + " \u00b7 " : "") + "ID checked"));
     box.appendChild(av); box.appendChild(t);
   }
@@ -322,14 +323,14 @@
   $("f-send").addEventListener("submit", function (e) {
     e.preventDefault(); clearErr();
     var amt = toStroops($("amount").value), memo = $("memo").value.trim();
-    if (!target) return fail("Pick who to send to first. Type their username, email, or wallet address.");
+    if (!target) return fail("Pick who to send to first. Type their username, email, phone, or wallet address.");
     if (!amt) return fail("Type an amount, like 25.");
     if (fromStroops(amt) > Number(balance || 0)) return fail("You have " + fmt(balance || 0) + " Dandies.");
     if (new TextEncoder().encode(memo).length > 28) return fail("The note is too long. 28 letters max.");
     var btn = $("b-send"); busy(btn, true);
     horizon.loadAccount(target.address).then(function (them) {
       var ok = them.balances.some(function (b) { return b.asset_code === NET.code && b.asset_issuer === NET.issuer; });
-      if (!ok) throw new Error("@" + target.username + " hasn't added Dandies to their wallet yet.");
+      if (!ok) throw new Error(label(target, target.address) + " hasn't added Dandies to their wallet yet.");
       return horizon.loadAccount(me.address);
     }).then(function (acct) {
       var b = new S.TransactionBuilder(acct, { fee: "1000", networkPassphrase: NET.passphrase })
@@ -338,7 +339,7 @@
       if (memo) b.addMemo(S.Memo.text(memo));
       return signAndSubmit(b.build());
     }).then(function () {
-      toast("Sent " + fmt(fromStroops(amt)) + " Dandies to @" + target.username);
+      toast("Sent " + fmt(fromStroops(amt)) + " Dandies to " + label(target, target.address));
       $("f-send").reset(); target = null; showFound(null, "");
       return loadAccount().then(function () { location.hash = "#home"; });
     }).catch(function (e) { fail(e.message); }).then(function () { busy(btn, false); });
